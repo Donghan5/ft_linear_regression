@@ -1,7 +1,79 @@
 # Linear Regression from Scratch
-This project is a from-scratch implementation of a simple Linear Regression model. It uses NumPy for all numerical operations and does not rely on any high-level machine learning libraries like PyTorch or TensorFlow.
+This project is a from-scratch implementation of a simple Linear Regression model from scratch. Not using any high-level machine learning libraries(nor numpy, pandas).
 
 The goal is to build a deep, foundational understanding of how Linear Regression works by manually implementing the core components: the prediction formula, the loss function, and the gradient descent optimization algorithm.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## Installation
+
+This project uses a Python virtual environment to manage dependencies. A helper script is provided to set everything up.
+
+1.  **Clone the repository:**
+    ```bash
+    git clone <repository_url>
+    cd ft_linear_regression
+    ```
+
+2.  **Run the setup script:**
+    ```bash
+    ./create_venv.sh
+    ```
+    This script will:
+    - Create a virtual environment named `venv`.
+    - Activate it.
+    - Install the required dependencies from `requirements.txt`.
+
+    *Note: You may need to make the script executable first: `chmod +x create_venv.sh`*
+
+3.  **Activate the virtual environment (if not already active):**
+    ```bash
+    source venv/bin/activate
+    ```
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## Usage
+
+### 1. Training the Model
+
+Use `ft_linear_regression.py` to train the linear regression model on your dataset.
+
+**Basic Usage:**
+```bash
+python ft_linear_regression.py data.csv
+```
+
+**Command-line Flags:**
+
+-   `-l <rate>`: Set a custom learning rate (default is 0.1).
+    ```bash
+    python ft_linear_regression.py data.csv -l 0.05
+    ```
+-   `-p`: Enable all plots and error printing (Standardized Plot, Real Value Plot, Error Log).
+-   `-ps`: Plot the standardized values.
+-   `-pr`: Plot the real values with the regression line.
+-   `-pe`: Print the Mean Squared Error (MSE) during training.
+-   `-h`: Show help message.
+
+**Outputs:**
+-   `index.csv`: Saves the trained model parameters (theta0 and theta1).
+-   `real_values.png`: A plot of the original data and the regression line (if plotting is enabled).
+-   `standardized_values.png`: A plot of the standardized data (if plotting is enabled).
+
+### 2. Making Predictions
+
+Once the model is trained (i.e., `index.csv` exists), you can use `predict.py` to estimate prices based on mileage.
+
+**Usage:**
+```bash
+python predict.py
+```
+
+The program will prompt you to enter a mileage value. Type `exit` to quit.
+
+**Example:**
+```
+Enter mileage (or 'exit' to quit): 50000
+Estimated Price: 6500.00
+```
+If the model hasn't been trained yet, it will use default values (theta0=0, theta1=0).
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## Core Concepts
 Linear Regression is a fundamental algorithm used to model the relationship between a dependent variable (y) and one or more independent variables (X). It aims to find the best-fitting straight line that describes the data.
@@ -50,3 +122,5 @@ Update the weight and bias by moving them in the opposite direction of their gra
 W  =  W  -  learning_rate * dW
 
 b  =  b  -  learning_rate * db
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
