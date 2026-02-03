@@ -6,32 +6,37 @@ def calculate_precision():
     theta0, theta1 = 0.0, 0.0
     
     # 1. Load index.csv file which we get from the linear regression model
-    index_path = os.path.join(os.path.dirname(__file__), 'index.csv')
     try:
-        with open(index_path, 'r') as csv_file:
-            print(f "[DEBUG] index_path: {index_path}")
-            print(f "[DEBUG] open file: {csv_file}")
+        with open('index.csv', 'r') as csv_file:
             reader = csv.reader(csv_file)
             for row in reader:
-                theta0, theta1 = float(row[0]), float(row[1])
-            break
+                try:
+                    theta0, theta1 = float(row[0]), float(row[1])
+                    break
+                except ValueError as e:
+                    print("Error: index.csv file is not valid.")
+                    return
     except Exception as e:
-        print("Error: index.csv not found. Please make sure of the existing index.csv file.")
+        print("Error: index.csv not found.")
         return
 
     # 2. Load data.csv file which we get from the dataset
     mileage, price = [], []
-    data_path = os.path.join(os.path.dirname(__file__), 'data.csv')
     try:
-        with open(data_path, 'r') as csv_file:
-            print(f "[DEBUG] data_path: {data_path}")
-            print(f "[DEBUG] open file: {csv_file}")
+        with open('data.csv', 'r') as csv_file:
             reader = csv.reader(csv_file)
             for row in reader:
-                mileage.append(float(row[0]))
-                price.append(float(row[1]))
+                # detect header file and skip it
+                if (row[0].lower() == 'km' and row[1].lower() == 'price'):
+                    continue
+                try:
+                    mileage.append(float(row[0]))
+                    price.append(float(row[1]))
+                except ValueError as e:
+                    print("Error: data.csv file is not valid.")
+                    return
     except Exception as e:
-        print("Error: data.csv not found. Please make sure of the existing data.csv file."  )
+        print("Error: data.csv not found.")
         return
 
     m = len(mileage)
