@@ -21,7 +21,7 @@ def calculate_precision():
         return
 
     # 2. Load data.csv file which we get from the dataset
-    mileage, price = [], []
+    km, price = [], []
     try:
         with open('data.csv', 'r') as csv_file:
             reader = csv.reader(csv_file)
@@ -30,7 +30,7 @@ def calculate_precision():
                 if (row[0].lower() == 'km' and row[1].lower() == 'price'):
                     continue
                 try:
-                    mileage.append(float(row[0]))
+                    km.append(float(row[0]))
                     price.append(float(row[1]))
                 except ValueError as e:
                     print("Error: data.csv file is not valid.")
@@ -39,7 +39,7 @@ def calculate_precision():
         print("Error: data.csv not found.")
         return
 
-    m = len(mileage)
+    m = len(km)
     if m == 0:
         print("Error: No data found in data.csv.")
         return
@@ -53,7 +53,7 @@ def calculate_precision():
 
     # 3.1 MSE, MAE, R2
     for i in range(m):
-        prediction = theta0 + (theta1 * mileage[i])
+        prediction = theta0 + (theta1 * km[i])
         error = prediction - price[i]
         
         total_error_mse += error ** 2

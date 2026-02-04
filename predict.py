@@ -20,17 +20,17 @@ def predict():
         print("Warning: Model not trained yet. Using default values (0, 0).")
 
     while True:
-        user_input = input("Enter mileage (or 'exit' to quit): ")
+        user_input = input("Enter km (or 'exit' to quit): ")
         if user_input.lower() == 'exit':
             break
             
         try:
-            mileage = float(user_input)
-            if mileage < 0:
-                print("Error: Mileage cannot be negative.")
+            km = float(user_input)
+            if km < 0:
+                print("Error: km cannot be negative.")
                 continue
                 
-            price = theta0 + (theta1 * mileage)
+            price = theta0 + (theta1 * km)
             print(f"Estimated Price: {price:.2f}")
             
         except ValueError:
