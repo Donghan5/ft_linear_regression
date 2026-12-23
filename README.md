@@ -42,15 +42,12 @@ python ft_linear_regression.py data.csv
 
 **Command-line Flags:**
 
--   `-l <rate>`: Set a custom learning rate (default is 0.1).
-    ```bash
-    python ft_linear_regression.py data.csv -l 0.05
-    ```
+-   `-l <rate>`: Intended to set the learning rate (default 0.1). **Currently broken:** the script exits before training.
 -   `-p`: Enable all plots and error printing (Standardized Plot, Real Value Plot, Error Log).
 -   `-ps`: Plot the standardized values.
 -   `-pr`: Plot the real values with the regression line.
 -   `-pe`: Print the Mean Squared Error (MSE) during training.
--   `-h`: Show help message.
+-   `-h`: Intended to show help. **Currently has no effect.**
 
 **Outputs:**
 -   `index.csv`: Saves the trained model parameters (theta0 and theta1).
@@ -70,10 +67,12 @@ The program will prompt you to enter a mileage value. Type `exit` to quit.
 
 **Example:**
 ```
-Enter mileage (or 'exit' to quit): 50000
-Estimated Price: 6500.00
+Enter km (or 'exit' to quit): 50000
+Estimated Price: 7411.59
 ```
 If the model hasn't been trained yet, it will use default values (theta0=0, theta1=0).
+
+`python precision.py` reports MSE, MAE and R² of the saved model on `data.csv`.
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## Core Concepts
 Linear Regression is a fundamental algorithm used to model the relationship between a dependent variable (y) and one or more independent variables (X). It aims to find the best-fitting straight line that describes the data.
@@ -95,6 +94,9 @@ The parameters W and b are what the model learns from the data during the traini
 ## Implementation Steps
 The model is trained using the Gradient Descent algorithm, which iteratively adjusts the model's parameters to minimize the error between predictions and actual values.
 
+The implementation is plain Python (no NumPy). Inputs are min-max normalized before training, both parameters are
+updated simultaneously, and the result is converted back to the original scale before it is saved.
+
 1.Initialization
 
 Initialize the weight W and bias b. These are typically set to zero or small random values at the start.
@@ -105,7 +107,7 @@ The model iterates through the training data for a specified number of epochs. I
 
 2.1 Forward Pass: Calculate Prediction
 
-Calculate the predicted output y_pred for all training samples using the linear formula: y_pred = np.dot(X, W) + b.
+Calculate the predicted output y_pred for all training samples using the linear formula: y_pred = W * x + b.
 
 2.2 Loss Calculation
 
