@@ -1,82 +1,29 @@
-import os
-import csv
+"""Measure how well the trained model fits the data."""
 
-def calculate_precision():
-    # 0. preset --> theta0 and theta1 (each will be bias and slope)
-    theta0, theta1 = 0.0, 0.0
-    
-    # 1. Load index.csv file which we get from the linear regression model
-    try:
-        with open('index.csv', 'r') as csv_file:
-            reader = csv.reader(csv_file)
-            for row in reader:
-                try:
-                    theta0, theta1 = float(row[0]), float(row[1])
-                    break
-                except ValueError as e:
-                    print("Error: index.csv file is not valid.")
-                    return
-    except Exception as e:
-        print("Error: index.csv not found.")
-        return
+import sys
 
-    # 2. Load data.csv file which we get from the dataset
-    km, price = [], []
-    try:
-        with open('data.csv', 'r') as csv_file:
-            reader = csv.reader(csv_file)
-            for row in reader:
-                # detect header file and skip it
-                if (row[0].lower() == 'km' and row[1].lower() == 'price'):
-                    continue
-                try:
-                    km.append(float(row[0]))
-                    price.append(float(row[1]))
-                except ValueError as e:
-                    print("Error: data.csv file is not valid.")
-                    return
-    except Exception as e:
-        print("Error: data.csv not found.")
-        return
+from linear_model import DATA_FILE, estimate_price, load_data, load_model
 
-    m = len(km)
-    if m == 0:
-        print("Error: No data found in data.csv.")
-        return
 
-    # 3. Calculate the precision
-    total_error_mse = 0.0
-    total_error_mae = 0.0
-    total_error_r2_res = 0.0
-    total_error_r2_tot = 0.0
-    mean_price = sum(price) / m # mean of price (to use in R2)
+def main():
+    model = load_model()
+    if model is None:
+        sys.exit("Error: the model is not trained yet. Run ft_linear_regression.py first.")
+    kms, prices = load_data(DATA_FILE)
+    count = len(kms)
+    mean_price = sum(prices) / count
+    errors = [estimate_price(km, *model) - price for km, price in zip(kms, prices)]
 
-    # 3.1 MSE, MAE, R2
-    for i in range(m):
-        prediction = theta0 + (theta1 * km[i])
-        error = prediction - price[i]
-        
-        total_error_mse += error ** 2
-        total_error_mae += abs(error)
-        total_error_r2_res += (price[i] - prediction) ** 2
-        total_error_r2_tot += (price[i] - mean_price) ** 2
-
-    mse = total_error_mse / m
-    mae = total_error_mae / m
-
-    # Zero defend
-    if total_error_r2_tot == 0:
-        r2 = 0.0 if total_error_r2_res != 0 else 1.0
+    squared_error = sum(error ** 2 for error in errors)
+    # R2 compares the model with always answering the mean price.
+    squared_error_of_mean = sum((price - mean_price) ** 2 for price in prices)
+    print(f"MSE (mean squared error):  {squared_error / count:.2f}")
+    print(f"MAE (mean absolute error): {sum(map(abs, errors)) / count:.2f}")
+    if squared_error_of_mean > 0:
+        print(f"R2 (1 is a perfect fit):   {1 - squared_error / squared_error_of_mean:.4f}")
     else:
-        r2 = 1 - (total_error_r2_res / total_error_r2_tot)
-    
-    print("-" * 50)
-    print("Precision")
-    print("-" * 50)
-    print(f"MSE: {mse}")
-    print(f"MAE: {mae}")
-    print(f"R2: {r2}")
-    print("-" * 50)
+        print("R2 is not defined: all prices are equal.")
+
 
 if __name__ == "__main__":
-    calculate_precision()
+    main()

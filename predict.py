@@ -1,40 +1,31 @@
-import csv
-import sys
-import os
+"""Ask for a mileage and estimate the price."""
 
-def predict():
-    theta0 = 0.0
-    theta1 = 0.0
+from linear_model import estimate_price, load_model
 
-    if os.path.isfile("index.csv"):
-        try:
-            with open("index.csv", 'r') as csv_file:
-                reader = csv.reader(csv_file)
-                for row in reader:
-                    theta0 = float(row[0])
-                    theta1 = float(row[1])
-                    break
-        except Exception:
-            print("Warning: Could not read index.csv. Using default values (0, 0).")
-    else:
-        print("Warning: Model not trained yet. Using default values (0, 0).")
 
+def main():
+    model = load_model()
+    if model is None:
+        print("Warning: the model is not trained yet, every price will be 0.")
+        model = (0.0, 0.0)
     while True:
-        user_input = input("Enter km (or 'exit' to quit): ")
-        if user_input.lower() == 'exit':
-            break
-            
         try:
-            km = float(user_input)
-            if km < 0:
-                print("Error: km cannot be negative.")
-                continue
-                
-            price = theta0 + (theta1 * km)
-            print(f"Estimated Price: {price:.2f}")
-            
+            answer = input("Enter km (or 'exit' to quit): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if answer.lower() == "exit":
+            break
+        try:
+            km = float(answer)
         except ValueError:
-            print("Error: Please enter a valid number.")
+            print("Error: please enter a valid number.")
+            continue
+        if not 0 <= km < float("inf"):
+            print("Error: km must be zero or more.")
+            continue
+        print(f"Estimated Price: {estimate_price(km, *model):.2f}")
+
 
 if __name__ == "__main__":
-    predict()
+    main()
